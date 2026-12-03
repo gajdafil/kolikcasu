@@ -40,7 +40,8 @@ $('#go').onclick = async () => { const msg=$('#msg'); msg.textContent=''; $('#ou
     const o = {speed:+$('#speed').value,maxWalk:+$('#maxWalk').value,walkBuffer:+$('#wb').value*60,buffer:+$('#buffer').value*60,minTransfer:+$('#minT').value*60};
     let rtNote='';
     if ($('#rt').checked) { try { const r=await fetch(RT_URL,{cache:'no-store'}); if(!r.ok) throw 0; const feed=decode(await r.arrayBuffer());
-        const now=new Date(); if (d.toDateString()!==now.toDateString()) throw new Error('Aktuální provoz lze použít jen pro dnešek.');
+if (Date.now()/1000 - feed.timestamp > 900) throw new Error('data jsou starší než 15 minut');
+                                 const now=new Date(); if (d.toDateString()!==now.toDateString()) throw new Error('Aktuální provoz lze použít jen pro dnešek.');
         o.delays=estimateDelays(data,feed,localMidnightUnix(now));
         rtNote=`Aktuální provoz: ${o.delays.size} spojů s odhadem, stáří dat ${Math.round(Date.now()/1000-feed.timestamp)} s. Zpoždění je ODHAD z polohy vozidla, ne oficiální údaj; spoje bez vozidla jedou podle jízdního řádu.`;
       } catch(e) { rtNote='Aktuální data se nepodařilo načíst'+(e.message?`: ${e.message}`:' (pravděpodobně CORS, viz README)')+'. Zobrazen je jízdní řád.'; } }
