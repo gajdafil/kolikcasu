@@ -1,0 +1,17 @@
+name: update-rt
+on:
+  schedule: [{cron: '*/5 * * * *'}]
+  workflow_dispatch: {}
+permissions: {contents: write}
+concurrency: rt
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL --max-time 30 -o gtfsReal.dat https://kordis-jmk.cz/gtfs/gtfsReal.dat
+          test "$(stat -c%s gtfsReal.dat)" -gt 1000
+          git init -q -b rt
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add gtfsReal.dat && git commit -qm "rt"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" rt
