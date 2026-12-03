@@ -63,10 +63,11 @@ function openMap(i) { pickIdx=i; picked=null; $('#mapModal').hidden=false; $('#m
   $('#mapTitle').textContent=`Vyberte místo ${String.fromCharCode(65+i)}${places[i].label?' – '+places[i].label:''}`; $('#mapPick').textContent='Klepněte na mapu.';
   if (!map) { map=L.map('map',{maxBounds:[[49.05,16.35],[49.35,16.85]],minZoom:11}).setView([49.1951,16.6068],13);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© přispěvatelé <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-    layer=L.layerGroup().addTo(map); map.on('click',onPick); }
+    layer=L.layerGroup().addTo(map); map.on('click',onPick);
+    new ResizeObserver(()=>map.invalidateSize()).observe($('#map')); } // přepočet při každé změně velikosti okna
   setTimeout(()=>{ map.invalidateSize(); layer.clearLayers();
     places.forEach((p,k)=>{ if (k!==i && p.lat!=null) cm([p.lat,p.lon],'#fff',9).bindTooltip(String.fromCharCode(65+k),{permanent:true,direction:'center',className:'lt'}).addTo(layer); });
-    if (places[i].lat!=null) { map.setView([places[i].lat,places[i].lon],16); cm([places[i].lat,places[i].lon],'#ffcc00',10).addTo(layer); } },50); }
+    if (places[i].lat!=null) { map.setView([places[i].lat,places[i].lon],16,{animate:false}); cm([places[i].lat,places[i].lon],'#ffcc00',10).addTo(layer); } },150); }
 async function onPick(e) { picked={lat:e.latlng.lat,lon:e.latlng.lng};
   layer.eachLayer(l=>{ if (l.options.fillColor==='#ffcc00') layer.removeLayer(l); }); cm(e.latlng,'#ffcc00',10).addTo(layer);
   $('#mapPick').textContent='Zjišťuji adresu…'; $('#mapOk').disabled=true; picked.addr=`Bod na mapě (${picked.lat.toFixed(5)}, ${picked.lon.toFixed(5)})`;
