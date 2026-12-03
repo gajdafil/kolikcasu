@@ -39,10 +39,14 @@ $('#go').onclick = async () => { const msg=$('#msg'); msg.textContent=''; $('#ou
     const o = {speed:+$('#speed').value,maxWalk:+$('#maxWalk').value,walkBuffer:+$('#wb').value*60,buffer:+$('#buffer').value*60,minTransfer:+$('#minT').value*60};
     show(plan(data,d,P,o),P); save();
   } catch(e){ msg.textContent=e.message; } };
-const leg = l => `${l.r} → ${l.h||''}: ${data.stops[l.from].name} ${hms(l.dep)} → ${data.stops[l.to].name} ${hms(l.arr)}`;
+const mins = s => s<30 ? '<1' : Math.round(s/60), nm = i => data.stops[i].name;
+const leg = l => l.walk ? `🚶 přestup pěšky ${mins(l.sec)} min: ${nm(l.from)} → ${nm(l.to)}`
+  : `<b>${l.r}</b> → ${l.h||''}: ${nm(l.from)} ${hms(l.dep)} → ${nm(l.to)} ${hms(l.arr)}`;
+const route = L => !L.length ? `🚶 pěšky ${mins(L.walkOnly)} min`
+  : [`🚶 ${mins(L.walkIn)} min pěšky na zastávku ${nm(L[0].from)}`, ...L.map(leg), `🚶 ${mins(L.walkOut)} min pěšky z ${nm(L.at(-1).to)}`].join('<br>');
 function show(r,P) { if (!r.ok) { $('#out').innerHTML=`<div class="warn"><b>Nelze stihnout.</b> ${r.why}</div>`; return; }
   let h=''; for (let i=1;i<P.length-1;i++) h+=`<div class="card big"><div>KOLIK ČASU MÁM — ${P[i].name.toUpperCase()}?</div><div class="n">${dur(r.stays[i])}</div><div>příchod ${hms(r.arrive[i])} · nejpozdější odchod ${hms(r.latestDep[i])}</div></div>`;
   h+='<div class="card">'; for (let i=0;i<P.length;i++) { h+=`<b>${String.fromCharCode(65+i)} – ${P[i].name}</b>`;
-    if (i<P.length-1) h+=`<div class="step">${i?`odchod nejpozději ${hms(r.latestDep[i])}<br>`:''}${(i?r.backLegs[i]:r.legs[i]).map(leg).join('<br>')||'pěšky'}${i?'':`<br><small>(při odchodu hned: příchod na ${P[i+1].name} ${hms(r.arrive[i+1])})</small>`}</div>`; }
+    if (i<P.length-1) h+=`<div class="step">${i?`odchod nejpozději ${hms(r.latestDep[i])}<br>`:''}${route(i?r.backLegs[i]:r.legs[i])}${i?'':`<br><small>(při odchodu hned: příchod na ${P[i+1].name} ${hms(r.arrive[i+1])})</small>`}</div>`; }
   $('#out').innerHTML=h+'</div><p><small>Zobrazená trasa z mezilehlého místa odpovídá nejpozdějšímu odjezdu. Chůze je odhad (vzdušná čára × 1,3).</small></p>'; }
 render(); load();
