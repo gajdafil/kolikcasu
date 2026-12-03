@@ -1,5 +1,6 @@
 import {plan} from './planner.js';
-import {ymd} from './csa.js';
+import {RT_URL} from './config.js';
+import {decode, estimateDelays, localMidnightUnix} from './realtime.js';
 const $ = s => document.querySelector(s), LS = 'kcm.v1';
 let data = null, places = JSON.parse(localStorage.getItem(LS) || 'null') ||
   [{label:'Práce',time:'16:00',minStay:0},{label:'Domov',minStay:20},{label:'Divadlo',time:'19:00',minStay:0}];
@@ -37,7 +38,13 @@ $('#go').onclick = async () => { const msg=$('#msg'); msg.textContent=''; $('#ou
     const d = new Date($('#date').value+'T00:00'); if (isNaN(d)) throw new Error('Neplatné datum.');
     const P = places.map((p,i)=>({name:p.label||String.fromCharCode(65+i),lat:p.lat,lon:p.lon,minStay:(+p.minStay||0)*60,time:(i===0||i===places.length-1)?tsec(p.time):0}));
     const o = {speed:+$('#speed').value,maxWalk:+$('#maxWalk').value,walkBuffer:+$('#wb').value*60,buffer:+$('#buffer').value*60,minTransfer:+$('#minT').value*60};
-    show(plan(data,d,P,o),P); save();
+    let rtNote='';
+    if ($('#rt').checked) { try { const r=await fetch(RT_URL,{cache:'no-store'}); if(!r.ok) throw 0; const feed=decode(await r.arrayBuffer());
+        const now=new Date(); if (d.toDateString()!==now.toDateString()) throw new Error('Aktuální provoz lze použít jen pro dnešek.');
+        o.delays=estimateDelays(data,feed,localMidnightUnix(now));
+        rtNote=`Aktuální provoz: ${o.delays.size} spojů s odhadem, stáří dat ${Math.round(Date.now()/1000-feed.timestamp)} s. Zpoždění je ODHAD z polohy vozidla, ne oficiální údaj; spoje bez vozidla jedou podle jízdního řádu.`;
+      } catch(e) { rtNote='Aktuální data se nepodařilo načíst'+(e.message?`: ${e.message}`:' (pravděpodobně CORS, viz README)')+'. Zobrazen je jízdní řád.'; } }
+    show(plan(data,d,P,o),P); save(); $('#out').insertAdjacentHTML('afterbegin',`<p><small>${rtNote||'Pouze jízdní řád (bez aktuálního provozu).'}</small></p>`);
   } catch(e){ msg.textContent=e.message; } };
 const mins = s => s<30 ? '<1' : Math.round(s/60), nm = i => data.stops[i].name;
 const leg = l => l.walk ? `🚶 přestup pěšky ${mins(l.sec)} min: ${nm(l.from)} → ${nm(l.to)}`
