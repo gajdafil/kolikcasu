@@ -11,7 +11,7 @@ function prep(d) { if (d.xf || !d.transfers) return; d.xf=new Map(); d.xr=new Ma
 /** places: [{name,lat,lon,minStay(s),time(s od půlnoci; první=nejdřív odchod, poslední=nejpozdější příjezd)}] */
 export function plan(data, date, places, o) {
   prep(data);
-  const conns = buildConnections(data.trips, data.services, date);
+  const conns = buildConnections(data.trips, data.services, date, o.delays);
   const byDep = [...conns].sort((a,b)=>a.dep-b.dep), byArr = [...conns].sort((a,b)=>b.arr-a.arr);
   const n = places.length, arrive = [places[0].time], legs = [], latestDep = [], backLegs = [];
   let t = places[0].time;
