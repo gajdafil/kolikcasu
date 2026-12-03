@@ -1,1 +1,1 @@
-export const RT_URL = 'https://raw.githubusercontent.com/gajdafil/kolik-casu-mam/rt/gtfsReal.dat';
+export const RT_URL = 'https://raw.githubusercontent.com/gajdafil/kolikcasu/rt/gtfsReal.dat';
