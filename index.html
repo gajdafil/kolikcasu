@@ -1,0 +1,22 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kolik času mám?</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Kolik času mám?</h1><p>Kolik vám zbývá doma, než musíte dál.</p></header>
+<main>
+<section class="card" id="form">
+ <div id="places"></div>
+ <button id="add" type="button" class="ghost">+ Přidat místo</button>
+ <details><summary>Nastavení</summary>
+  <label>Datum <input type="date" id="date"></label>
+  <label>Rychlost chůze (km/h) <input type="number" id="speed" value="4.5" step="0.1" min="2" max="8"></label>
+  <label>Max. chůze k zastávce (m) <input type="number" id="maxWalk" value="800" step="50"></label>
+  <label>Rezerva na zastávku (min) <input type="number" id="wb" value="1" min="0"></label>
+  <label>Bezpečnostní rezerva před cílem (min) <input type="number" id="buffer" value="5" min="0"></label>
+  <label>Min. čas na přestup (min) <input type="number" id="minT" value="2" min="0"></label>
+ </details>
+ <button id="go" type="button">Spočítat</button>
+ <p id="msg" role="status"></p>
+</section>
+<section id="out"></section>
+</main>
+<footer>Data: <a href="https://www.idsjmk.cz/">KORDIS JMK / IDS JMK</a>, CC BY 4.0 · Adresy © přispěvatelé <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (Nominatim) · <span id="built"></span><br>Zobrazen je pouze jízdní řád. Aktuální zpoždění aplikace zatím nezohledňuje.</footer>
+<script type="module" src="js/app.js"></script></body></html>
