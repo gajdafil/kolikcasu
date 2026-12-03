@@ -7,13 +7,14 @@ export function active(s, date) {
   return s.start <= k && k <= s.end && s.days[(date.getDay()+6)%7] === 1;
 }
 // Spoje dne D (časy beze změny) + spoje dne D-1 (časy po půlnoci, posun o -86400).
-export function buildConnections(trips, services, date) {
+export function buildConnections(trips, services, date, delays) {
   const out = [], prev = new Date(date); prev.setDate(prev.getDate()-1);
   for (const [d, off] of [[date,0],[prev,-86400]])
     for (const t of trips) {
       if (!active(services[t.svc], d)) continue;
+      const dl = off === 0 && delays?.get(t.id); // realtime jen pro dnešní den
       for (let i=0;i<t.s.length-1;i++)
-        out.push({f:t.s[i], t:t.s[i+1], dep:t.d[i]+off, arr:t.a[i+1]+off, k:t.id+'@'+off, r:t.r, h:t.h,
+        out.push({f:t.s[i], t:t.s[i+1], dep:t.d[i]+off+(dl&&i>=dl.j?dl.sec:0), arr:t.a[i+1]+off+(dl&&i+1>=dl.j?dl.sec:0), k:t.id+'@'+off, r:t.r, h:t.h,
         cb:!t.p||(t.p[i]&1)>0, ca:!t.p||(t.p[i+1]&2)>0}); // nástup / výstup povolen (pickup/drop_off_type)
     }
   return out;
