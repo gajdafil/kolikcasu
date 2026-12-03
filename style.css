@@ -16,4 +16,5 @@ footer{max-width:720px;margin:0 auto;padding:1rem;font-size:.8rem;opacity:.8}
 .mh,.mf{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.6rem .8rem;font-weight:600}.mf{font-weight:400;border-top:1px solid var(--line)}#map{flex:1}
 #mapOk:disabled{opacity:.4}
 .lt{background:none;border:0;box-shadow:none;font-weight:700;color:#003399;padding:0}.lt:before{display:none}
+#map{position:relative;overflow:hidden;min-height:300px}#map img.leaflet-tile{max-width:none;max-height:none}
 
