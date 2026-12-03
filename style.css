@@ -1,5 +1,5 @@
 :root{--navy:#003399;--ink:#0b1f4d;--yellow:#ffcc00;--bg:#f6f8fc;--line:#dbe2f0}
-*{box-sizing:border-box}body{margin:0;font:17px/1.5 "Newsreader",Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:var(--navy);color:#fff;padding:1.5rem 1rem;border-bottom:4px solid var(--yellow)}header h1{margin:0}header p{margin:.2rem 0 0;opacity:.85}
 main{max-width:720px;margin:0 auto;padding:1rem}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}
 .place{display:grid;grid-template-columns:2rem 1fr 6rem 2rem;gap:.4rem;align-items:center;margin-bottom:.6rem}.place b{background:var(--navy);color:#fff;border-radius:50%;text-align:center}
